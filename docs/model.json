@@ -1,0 +1,53 @@
+{
+  "version": "1.0",
+  "horizon": 15,
+  "threshold": 0.35,
+  "features": [
+    "temperature_excess",
+    "vibration",
+    "current_excess",
+    "temperature_trend",
+    "vibration_trend"
+  ],
+  "mean": [
+    7.50752574557731,
+    2.1467516347958746,
+    1.0741231969166158,
+    0.08118733353611148,
+    0.01293863561154937
+  ],
+  "scale": [
+    8.935630247957876,
+    1.5008353302047412,
+    1.4478076860384033,
+    0.2004426786435443,
+    0.030605958414754206
+  ],
+  "coefficients": [
+    11.889032072011934,
+    9.741714674497956,
+    5.248878714940143,
+    0.7329655432779211,
+    -0.2354177962839426
+  ],
+  "intercept": -30.470259024682175,
+  "metrics": {
+    "roc_auc": 0.9984,
+    "average_precision": 0.9872,
+    "brier": 0.0103,
+    "precision": 0.8833,
+    "recall": 0.9778,
+    "train_runs": 180,
+    "test_runs": 60,
+    "train_rows": 20190,
+    "test_rows": 6422,
+    "positive_rate": 0.1121,
+    "confusion": {
+      "tn": 5609,
+      "fp": 93,
+      "fn": 16,
+      "tp": 704
+    }
+  },
+  "notice": "Synthetic holdout only. No real-world validity or calibrated industrial failure probability."
+}

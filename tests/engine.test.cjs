@@ -1,0 +1,13 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const E=require('../docs/engine.js');const model=require('../docs/model.json');
+test('same seed reproduces readings exactly',()=>{let a=E.create('bearing',45),b=E.create('bearing',45);for(let i=0;i<60;i++)assert.deepEqual(E.step(a,.7),E.step(b,.7));});
+test('healthy trajectory stays below artificial failure boundary',()=>{let a=E.create('healthy',42);for(let i=0;i<220;i++)E.step(a,.9);assert.equal(a.failed,false);});
+test('fault progresses to artificial failure',()=>{let a=E.create('bearing',42);for(let i=0;i<220;i++)E.step(a,.9);assert.equal(a.failed,true);assert.ok(a.tick<220);});
+test('failed state no longer advances',()=>{let a=E.create('overload',42);while(!a.failed)E.step(a,1);const t=a.tick;E.step(a,1);assert.equal(a.tick,t);});
+test('feature vector contains readings, not hidden state, scenario or wear',()=>{let a=E.create('cooling',42);for(let i=0;i<20;i++)E.step(a,.7);assert.equal(E.features(a.history).length,5);assert.ok(E.features(a.history).every(Number.isFinite));assert.deepEqual(model.features,E.FEATURES);});
+test('identical future from cloned simulator, without mutating original',()=>{let a=E.create('bearing',42);for(let i=0;i<30;i++)E.step(a,.7);let b=E.clone(a),c=E.clone(a);for(let i=0;i<15;i++)assert.deepEqual(E.step(b,.7),E.step(c,.7));assert.equal(a.tick,30);assert.equal(a.history.length,30);});
+test('load clipped to documented range',()=>{let a=E.create('healthy',42);assert.equal(E.step(a,9).load,1);assert.equal(E.step(a,-8).load,.2);});
+test('score equals sigmoid of baseline plus contributions',()=>{let a=E.predict(model,model.mean);assert.ok(Math.abs(a.probability-(1/(1+Math.exp(-model.intercept))))<1e-12);assert.ok(a.contributions.every(x=>x===0));});
+test('model score finite and bounded',()=>{let a=E.create('cooling',42);for(let i=0;i<70;i++){E.step(a,.7);let p=E.predict(model,E.features(a.history)).probability;assert.ok(p>=0&&p<=1);}});
+test('reject invalid feature vector',()=>assert.throws(()=>E.predict(model,[NaN])));
+test('holdout contains distinct runs and confusion counts reconcile',()=>{let m=model.metrics;assert.equal(m.train_runs+m.test_runs,240);assert.equal(Object.values(m.confusion).reduce((a,b)=>a+b,0),m.test_rows);assert.ok(m.recall<1);});
+test('bearing signals grow under sustained load',()=>{let a=E.create('bearing',42);let initial=E.step(a,.7);for(let i=0;i<70;i++)E.step(a,.7);assert.ok(a.history.at(-1).vibration>initial.vibration);});
